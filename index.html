@@ -316,8 +316,9 @@ function auto(tiers){
   queue=[];
   const won=zero(),back=zero();let n=0,fails1=0;
   for(const t of tiers){
-    const row=S.inv[t];let i;
-    while((i=row.findIndex(v=>v>0))>=0){
+    /* only what is here when this tier starts: returned avatars wait for the next combine */
+    const batch=S.inv[t].slice();
+    for(let i=0;i<batch.length;i++)for(let k=batch[i];k>0;k--){
       const r=step(t,i,RATE);n++;
       if(r.win!==undefined)won[t+1][r.win]++;
       else if(r.fail){if(r.back===null)fails1++;else back[t][r.back]++}
@@ -326,8 +327,8 @@ function auto(tiers){
   refresh();
   const section=(title,data,empty)=>`<h3>${title}: ${data.reduce((a,r)=>a+sum(r),0).toLocaleString()}</h3>`+
     (data.some(r=>sum(r))?data.map((r,t)=>sum(r)?`<p style="color:${COL[t]}">${NAME[t]}: ${sum(r).toLocaleString()}</p>${gallery(r,t)}`:'').join(''):`<p class="mute">${empty}</p>`);
-  lastLoot=`<div><h2>Auto-combine results</h2><p class="mute">${n.toLocaleString()} avatars combined. ${fails1.toLocaleString()} failed on step 1 with nothing returned.${tiers.length>1?' Some avatars below may have been used again in a later combine.':''}</p>`+
-    section('New from success',won,'No upgrades this time.')+section('Returned from fails',back,'Nothing returned this time.')+
+  lastLoot=`<div><h2>Auto-combine results</h2><p class="mute">${n.toLocaleString()} avatars combined. ${fails1.toLocaleString()} failed on step 1 with nothing returned.${tiers.length>1?' New avatars from lower tiers were combined too.':''}</p>`+
+    section('New from success',won,'No upgrades this time.')+section('Returned from fails (kept in your avatars)',back,'Nothing returned this time.')+
     `<p class="row" style="margin-top:18px"><button class="main" id="lootclose">Close</button></p></div>`;
   say('<button id="again">Show results again</button>');$('again').onclick=showLoot;
   showLoot();
